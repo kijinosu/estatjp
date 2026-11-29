@@ -50,7 +50,8 @@ def dataframe_from_ctf_file( xlsxpath, verbose=False):
                     row_leaves=stubrows,
                     column_leaves=columndicts
                     )
-
+    
+    wb.close()
     return df
 
 def parse_title_information(

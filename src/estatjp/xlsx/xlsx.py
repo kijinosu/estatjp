@@ -8,6 +8,7 @@ import pyrfc6266
 from pathlib import Path
 import pandas as pd
 from openpyxl import load_workbook
+import zipfile
 from estatjp import exceptions as xs
 from estatjp.xlsx.ctf import dataframe_from_ctf_file
 from estatjp.xlsx.pvt import pivot_to_dataframe
@@ -91,6 +92,35 @@ def download_to_folder(
         print(f"Download failed: {e}")
         return None
 
+def check_for_pivot_types(xlsxpath, verbose = False):
+    """Excel workbooks with pivot tables can be quite large. Since xlsx
+    files are zip files, this function checks for characteristic
+    files in the zip file rather than loading the entire workbook. 
+    There are two features of interest: the presence of a pivot table,
+    and the presence of pivot cache records. 
+
+    :param xlsxpath: Path to xlsx file
+    :type xlsxpath: Path
+
+    :param verbose: Provide messaging to track progress.
+    :type verbose: bool
+
+    :return: dictionary('has_pivot': True/False, 'has_cache_records': True/False)
+    :rtype: dictionary
+
+    """
+    has_pivot = False
+    has_pivot_cache_records = False
+    with zipfile.ZipFile(xlsxpath, 'r') as zf:
+        for info in zf.infolist():
+            if verbose == True:
+                print(info.filename)
+            if info.filename == 'xl/pivotTables/pivotTable1.xml':
+                has_pivot = True
+            elif info.filename == 'xl/pivotCache/pivotCacheRecords1.xml':
+                has_pivot_cache_records = True
+    return {'has_pivot': has_pivot, 'has_pivot_cache_records': has_pivot_cache_records}
+
 def get_dataformat(xlsxpath, verbose=False):
     """There are four known dataformats among the xlsx files
     from E-Stat: cross tabulated format (CTF), column-oriented format
@@ -110,8 +140,12 @@ def get_dataformat(xlsxpath, verbose=False):
     p = Path(xlsxpath)
     if p.suffix == '.xls':
         return 'XLS'
+
+    pivotinfo = check_for_pivot_types(xlsxpath, verbose = verbose)
+    if pivotinfo['has_pivot'] == True:
+        return 'PVT'
     
-    SHEETNAME_REGEX = re.compile(r"(?P<year>\d{2})-(?P<month>\d{2})-(?P<tableno>\d{1,2}(-[\da-zA-Z0-9_]+)?)")
+    SHEETNAME_REGEX = re.compile(r"(?P<year>\d{2})-(?P<month>\d{2})-(?P<tableno>\d{1,2}([-ｰ]?[\da-zA-Z0-9_]+)?)")
     wb = load_workbook(xlsxpath, data_only=True)
     snames = wb.sheetnames
     if verbose == True:
@@ -127,14 +161,6 @@ def get_dataformat(xlsxpath, verbose=False):
             if ws.print_title_rows != None:
                 print('print_title_rows: ' + ws.print_title_rows)
             print('_pivots len: ' + str(len(ws._pivots)))
-        if len(ws._pivots) > 0:
-            has_pivot = True
-            if verbose == True:
-                print('pivot_table.cache.records: ' + str(ws._pivots[0].cache.records))
-            if ws._pivots[0].cache.records != None:
-                has_pivot_cache_records = True
-        if verbose == True:
-            print('merged_cells len: ' + str(len(ws.merged_cells.ranges)))
         # the year, month and table name are in ws.title. This is the name of the sheet if not a pivot table.
         mt = SHEETNAME_REGEX.match(ws.title)
         if mt != None:
@@ -147,4 +173,6 @@ def get_dataformat(xlsxpath, verbose=False):
     elif is_column_oriented == True:
         dataformat = 'COF'
 
+    wb.close()
+    
     return dataformat

@@ -26,6 +26,7 @@ This folder contains Jupyter notebooks created in the development of `estatjp`.
    xlsx-ctf-functions-01.ipynb
    xlsx-ctf-functions-02.ipynb
    xlsx-cft-alternate-stub-parser.ipynb
+   xlsx-cof-functions-01.ipynb
    standardization-01.ipynb
 
 ## DevAPI01.ipynb

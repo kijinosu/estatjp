@@ -2,8 +2,8 @@
 
 """
 import pandas as pd
-from openpyxl import worksheet
-from openpyxl import load_workbook
+from openpyxl import (worksheet, load_workbook, pivot)
+import numpy as np
 from estatjp import exceptions as xs
 
 def pivot_to_dataframe(xlsxpath, verbose=False):
@@ -25,12 +25,18 @@ def pivot_to_dataframe(xlsxpath, verbose=False):
         print("Worksheets: ")
         print(snames)
 
-    if 'PVT' not in snames:
+    usesPVT = 'PVT' in snames
+    usesPIBOTTOTEEBURU = 'ピボットテーブル' in snames
+    ws = None
+    if usesPVT == True:
+        ws = wb['PVT']
+    elif usesPIBOTTOTEEBURU == True:
+        ws = wb['ピボットテーブル']
+    else:
         print("No pivot worksheet")
         print("Not a pivot workbook.")
         return None
 
-    ws = wb['PVT']
     # Identify the pivot table
     pivot_name = ""
     for p in ws._pivots:
@@ -73,7 +79,7 @@ def pivot_to_dataframe(xlsxpath, verbose=False):
             for record in pivot_table.cache.records.r:
                 # If some field in the record is missing, replace it by NaN
                 record_values = [
-                    field.v if not isinstance(field, openpyxl.pivot.fields.Missing) else np.nan for field in record._fields
+                    field.v if not isinstance(field, pivot.fields.Missing) else np.nan for field in record._fields
                 ]
 
                 row_dict = {k: v for k, v in zip(column_names, record_values)}
@@ -104,4 +110,5 @@ def pivot_to_dataframe(xlsxpath, verbose=False):
         return None
 
     df = pd.DataFrame.from_dict(rows)
+    wb.close()
     return df
