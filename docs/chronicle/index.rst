@@ -75,7 +75,19 @@ Parsing the column headers using a tree data structure.
 
 ## xslx-ctf-functions-01.ipynb
 
-Cross tabulated format (CTF) functions 1. Add the ctf module for converting cross tabulated sheets to column oriented format.
+Cross tabulated format (CTF) functions 1. Add the ctf module for converting cross tabulated sheets to column oriented format. Cross tabulated format is ['unstacked' in pandas](https://pandas.pydata.org/pandas-docs/stable/user_guide/reshaping.html#stack-and-unstack).
+
+## xlsx-ctf-functions-02.ipynb
+
+Put functions developed in xslx-ctf-functions-01.ipynb into estatjp.xlsx.ctf module.
+
+## xlsx-cft-alternate-stub-parser.ipynb
+
+Replace stub parser with one using a tree data structure.
+
+## xlsx-cof-functions-01.ipynb
+
+Develop functions for reading column-oriented format and put them in estatjp.xlsx.cof module. Column-oriented format is ['stacked' in pandas](https://pandas.pydata.org/pandas-docs/stable/user_guide/reshaping.html#stack-and-unstack).
 
 ## standardization-01.ipynb
 
