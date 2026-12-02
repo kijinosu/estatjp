@@ -103,5 +103,7 @@ below.
 Bibliography
 ------------
 
-.. include:: ../bibliography.bib
+.. include:: 
+      ../bibliography.rst
+
 
