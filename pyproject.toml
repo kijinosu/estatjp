@@ -13,7 +13,7 @@ requires = ["hatchling"]
 [project]
 name = "estatjp"
 # You can chose to use dynamic versioning with hatch or static where you add it manually.
-version = "v0.1.5"
+version = "v0.2.1"
 
 description = "A Python package for accessing Japanese government data on its e-Stat portal"
 authors = [
@@ -44,10 +44,11 @@ dependencies = [
     "importlib_metadata>=3.6; python_version < '3.10'",
     "pandas>=3.0.1",
     "dotenv>=0.9.9",
-    "requests>=2.32.5"
+    "requests>=2.32.5",
+    "pyrfc6266>=1.0.2"
 ]
 exclude_patterns = ["_build"]
-bibtex_bibfiles = ["bibliography.bib"]
+bibtex_bibfiles = ["docs/bibliography.bib"]
 
 [project.urls]
 Homepage = "https://github.com/kijinosu/estatjp"
@@ -165,6 +166,7 @@ builder = true
 check = [
     "pandoc -f bibtex -t rst bibliography.bib --citeproc --csl .pandoc/styles/apa-no-initials.csl -o .pandoc/bibliography.rst",
     "pandoc -f rst -t gfm .pandoc/READMEbody.rst .pandoc/bibliography.rst -o README.md",
+    "cp -a .pandoc/bibliography.rst bibliography.rst",
     "pip check",
     "hatch build {args:--clean}",
     "twine check dist/*",
