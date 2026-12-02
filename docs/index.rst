@@ -38,7 +38,13 @@ separate dataframes.
 State of the Package
 --------------------
 
+Version 0.1.5
+
 This first release contains only one function `estatjp.api.get_csv_data() <autoapi/estatjp/api/index.html#estatjp.api.get_csv_data>`_, which retrieves a CSV stream from e-Stat using a user-supplied API url and returns a [pandas.DataFrame](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html).
+
+Version 0.2.1
+
+Many datasets on e-Stat are provided in the form of Excel xlsx files. These are in at least 3 formats: conventional cross tabulated format (['unstacked' in pandas terminology](https://pandas.pydata.org/pandas-docs/stable/user_guide/reshaping.html#stack-and-unstack)), column-oriented format (['stacked' in pandas terminology](https://pandas.pydata.org/pandas-docs/stable/user_guide/reshaping.html#stack-and-unstack)), and pivot tables. Version 0.2.1 of estatjp contains modules for read-only access to these 3 formats. These modules were developed against the xlsx files in the [statistics on registered foreign residents that are provided by the Immigration Services Agency](https://www.moj.go.jp/isa/policies/statistics/toukei_ichiran_touroku.html).
 
 -----------
 Requirement
