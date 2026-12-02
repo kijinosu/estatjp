@@ -103,5 +103,5 @@ below.
 Bibliography
 ------------
 
-.. include:: ../.pandoc/bibliography.rst
+.. include:: ../bibliography.bib
 

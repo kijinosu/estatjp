@@ -93,9 +93,6 @@ Develop functions for reading column-oriented format and put them in estatjp.xls
 
 This notebook is for downloading and adapting global standards data for the purpose of providing compatability between Japanese government datasets and international datasets.
 
-# References
 
-.. bibliography::
-    :filter: docname in docnames
 
    
