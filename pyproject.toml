@@ -138,7 +138,6 @@ precision = 2
 
 # Use UV to create Hatch environments
 [tool.hatch.envs.default]
-python = "3.12"
 installer = "uv"
 
 ################################################################################
@@ -149,7 +148,6 @@ installer = "uv"
 
 # This table installs the tools you need to test and build your package
 [tool.hatch.envs.build]
-python = "3.12"
 description = """Test the installation the package."""
 dependencies = [
     "pip",
@@ -174,14 +172,13 @@ check = [
 
 #--------------- Run tests ---------------#
 [tool.hatch.envs.test]
-python = "3.12"
 description = """Run the test suite."""
 features = [
     "tests",
 ]
 
 [[tool.hatch.envs.test.matrix]]
-python = ["3.12","3.13","3.14"]
+python = ["3.13","3.14"]
 
 [tool.hatch.envs.test.scripts]
 run = "pytest {args:--cov=estatjp --cov-report=term-missing --cov-report=xml}"
@@ -190,7 +187,6 @@ run = "pytest {args:--cov=estatjp --cov-report=term-missing --cov-report=xml}"
 
 # This sets up a hatch environment with associated dependencies that need to be installed
 [tool.hatch.envs.docs]
-python = "3.12"
 description = """Build or serve the documentation."""
 # Install optional dependency test for docs
 features = [
@@ -201,9 +197,8 @@ features = [
 # hatch run docs:build will build your documentation
 # hatch run docs:serve will serve them 'live' on your computer locally
 [tool.hatch.envs.docs.scripts]
-python = "3.12"
 build = [
-    "sphinx-build {args:-W -b html docs docs/_build}",]
+    "sphinx-build {args:-W -b html docs docs/_build}"]
 serve = ["sphinx-autobuild docs --watch src/estatjp {args:-b html docs/_build/serve}"]
 
 
@@ -211,7 +206,6 @@ serve = ["sphinx-autobuild docs --watch src/estatjp {args:-b html docs/_build/se
 #--------------- Check security for your dependencies ---------------#
 
 [tool.hatch.envs.audit]
-python = "3.12"
 description = """Check dependencies for security vulnerabilities."""
 features = [
     "build",
