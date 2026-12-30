@@ -24,7 +24,7 @@ html_show_sphinx = False
 try:
     version = importlib.metadata.version("estatjp")
 except importlib.metadata.PackageNotFoundError:
-    version = "v0.2.1"
+    version = "v0.3.0.2"
 
 # -- General configuration -----------------------------------------------------
 
@@ -87,6 +87,7 @@ autoapi_type = "python"
 # point AutoAPI at your package sources; adjust if using src layout
 autoapi_dirs = ["../src"]
 # Don't let AutoAPI automatically insert a toctree (avoid duplicates)
+# Need both False or both True
 autoapi_add_toctree = False
 autoapi_keep_files = False
 autoapi_options = ["members", "undoc-members", "show-inheritance"]

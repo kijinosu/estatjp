@@ -10,16 +10,22 @@ This folder contains Jupyter notebooks created in the development of `estatjp`.
 
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+   :caption: api module:
 
    DevAPI01.ipynb
    DevAPI02.ipynb
    exceptions-dev-01.ipynb
    apiurl-functions-01.ipynb
    apiurl-functions-02.ipynb
+   moj-isa-via-api.ipynb
+   standardization-01.ipynb
+
+.. toctree::
+   :maxdepth: 2
+   :caption: xlsx module:
+
    pivot-xlsx-functions-01.ipynb
    pivot-xlsx-functions-02.ipynb
-   moj-isa-via-api.ipynb
    non-pivot-xlsx-01.ipynb
    non-pivot-xlsx-02.ipynb
    non-pivot-xlsx-03.ipynb
@@ -27,7 +33,14 @@ This folder contains Jupyter notebooks created in the development of `estatjp`.
    xlsx-ctf-functions-02.ipynb
    xlsx-cft-alternate-stub-parser.ipynb
    xlsx-cof-functions-01.ipynb
-   standardization-01.ipynb
+
+.. toctree::
+   :maxdepth: 2
+   :caption: xml module
+   
+   xml-functions-01.ipynb
+   xml-functions-02.ipynb
+
 
 ## DevAPI01.ipynb
 

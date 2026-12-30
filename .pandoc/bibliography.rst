@@ -86,6 +86,16 @@
       https://doi.org/10.1241/johokanri.59.812
 
    .. container:: csl-entry
+      :name: ref-ipums_international
+
+      Ruggles, Steven, Cleveland, Lara, Lovaton, Rodrigo, Sarkar, Sula,
+      Sobek, Matthew, Burk, Derek, Ehrlich, Dan, Lee, Jane, & Nate
+      Merrill, and. (2025). *Integrated public use microdata series,
+      international: Version 7.7* [Dataset].
+      https://www.ipums.org/projects/ipums-international; Minneapolis,
+      MN: IPUMS. https://doi.org/10.18128/D020.V7.7
+
+   .. container:: csl-entry
       :name: ref-seki2023social
 
       Seki, Katsunori. (2023). Social identification and redistribution

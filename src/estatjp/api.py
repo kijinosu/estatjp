@@ -1,19 +1,83 @@
 """A module for accessing e-Stat data using its API.
 
-The API provides data in CSV, JSON and XML formats. This version provides for the CSV format only. It implements features of the [e-Stat API Version 4.4](https://www.e-stat.go.jp/api/api-info/e-stat-manual/#api_4_4).
+The API provides data in CSV, JSON and XML formats. This version of estatjp implements features of the [e-Stat API Version 4.4](https://www.e-stat.go.jp/api/api-info/e-stat-manual/#api_4_4).
 
 The main task is to request and parse a CSV stream to produce a `pandas.DataFrame` object. The `pandas.read_csv()` cannot be used as-is because CSV streams from e-Stat start with a header of metadata which confuses pandas. For more detail see development notes as chronicled in Read the Docs pages [DevAPI01.ipynb](https://estatjp.readthedocs.io/en/latest/chronicle/DevAPI01.html) and [DevAPI02.ipynb](https://estatjp.readthedocs.io/en/latest/chronicle/DevAPI02.html).
 
 """
-import pandas as pd
-import os
-import requests
-import tempfile
-import re
-import datetime
-from dotenv import dotenv_values
-import urllib.parse as p
 from estatjp import exceptions as xs
+try:
+    import pandas as pd
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module pandas (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module pandas not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading pandas (estatjp.api): {e}") from e
+
+try:
+    import os
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module os (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module os not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading os (estatjp.api): {e}") from e
+
+try:
+    import requests
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module requests (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module requests not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading requests (estatjp.api): {e}") from e
+
+try:
+    import tempfile
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module tempfile (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module tempfile not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading tempfile (estatjp.api): {e}") from e
+
+try:
+    import re
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module re (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module re not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading re (estatjp.api): {e}") from e
+
+try:
+    import datetime
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module datetime (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module datetime not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading datetime (estatjp.api): {e}") from e
+
+try:
+    from dotenv import load_dotenv
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module dotenv (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module dotenv not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading dotenv (estatjp.api): {e}") from e
+
+try:
+    import urllib.parse as p
+except ImportError as ie:
+    raise xs.ModuleImportError(f"Cannot load module urllib.parse (estatjp.api): {ie}") from ie
+except ModuleNotFoundError as mnf:
+    raise xs.ModuleNotFoundError(f"Module urllib.parse not found (estatjp.api): {mnf}") from mnf
+except Exception as e:
+    raise xs.UnhandledPythonError(f"Unhandled error when loading urllib.parse (estatjp.api): {e}") from e
+
 
 def get_csv_data(url, key=None, values=None, description = datetime.datetime.now()):
     """Retrieve a CSV stream from e-Stat using an API url and create a pandas.DataFrame.
@@ -140,6 +204,28 @@ def _get_csv_data_call(url, description = datetime.datetime.now()):
 
     return result
 
+def get_stats_info_chunked(url, savepath):
+    """This core call takes a fully formed API url and requests a response from the e-Stat server.
+
+    :param url: An API url obtained from e-Stat and modified locally to include the user's appId and other query keys and values
+    :type url: string
+
+    :param savepath: Path to file in which to save response content
+    :type savepath: pathlib.Path
+
+    :return: savepath
+    :rtype: pathlib.Path
+    
+    """
+    with requests.get(url,stream=False) as estatresponse: # chunking in iter_lines doesn't work for stream=True
+        estatresponse.raise_for_status()
+        with savepath.open(mode='bw') as f:
+            for chunk in estatresponse.iter_content(chunk_size=8192):
+                if chunk:  # Filter out keep-alive chunks
+                    f.write(chunk)
+            f.close()
+        return savepath
+
 def insert_filter(url, key, values):
     """Insert a filter key and set of values to be applied.
 
@@ -157,17 +243,66 @@ def insert_filter(url, key, values):
 
     """
     if key != None:
-        split = p.urlsplit(url)
-        qs = p.parse_qs(split.query, keep_blank_values=True)
+        try:
+            split = p.urlsplit(url)
+        except ValueError as ve:
+            ve.add_note(f"In api.insert_filter. urlsplit raises a ValueError in an invalid port is specified in the URL or if it is out of range, if the netloc attribute has unmatched square brackets, if there are characters that affect netloc parsing under NFKC normalization, or if characters in the netloc attribute decompose under NFKC into any of /, ?, #, @, or :.")
+            raise xs.ValueError(ve)
+        try:
+            qs = p.parse_qs(split.query, keep_blank_values=True)
+        except ValueError as ve:
+            ve.add_note(f"In api.insert_filter. May be parsing error with strict_parsing = True or more than max_num_fields read.")
+            raise xs.ValueError(ve)
         vallist = list(map(str, values))
         valq = ",".join(vallist)
         qs[key] = [valq]
-        qnew = p.urlencode(qs,doseq=True)
+        try:
+            qnew = p.urlencode(qs,doseq=True)
+        except TypeError as te:
+            te.add_note(f"In api.insert_filter. Raised if resultant string is to be used as a data for POST operation with the urlopen() function, and is not encoded to bytes.")
+            raise xs.TypeError(te)
         splitnew = split._replace(query=qnew)
         urlrev = splitnew.geturl()
         return urlrev
 
-from dotenv import load_dotenv
+def insert_filter_set(url, filterset):
+    """Insert a set of filter key/values with the set provided as a dictionary keys with the values being lists.
+    
+    :param url: API url obtained from e-Stat.
+    :type url: string
+
+    :param filterset: A set of key/value pairs with the values being lists
+    :type filterset: dictionary
+
+    :return: urlrev
+    :rtype: string
+   
+    """
+    if filterset != None:
+        try:
+            split = p.urlsplit(url)
+        except ValueError as ve:
+            ve.add_note(f"In api.insert_filter_set. urlsplit raises a ValueError in an invalid port is specified in the URL or if it is out of range, if the netloc attribute has unmatched square brackets, if there are characters that affect netloc parsing under NFKC normalization, or if characters in the netloc attribute decompose under NFKC into any of /, ?, #, @, or :.")
+            raise xs.ValueError(ve)
+        try:
+            qs = p.parse_qs(split.query, keep_blank_values=True)
+        except ValueError as ve:
+            ve.add_note(f"In api.insert_filter_set. May be parsing error with strict_parsing = True or more than max_num_fields read.")
+            raise xs.ValueError(ve)
+        for key, value in filterset.items():
+            vallist = list(map(str, value))
+            valq = ",".join(vallist)
+            qs[key] = [valq]
+        try:
+            qnew = p.urlencode(qs,doseq=True)
+        except TypeError as te:
+            te.add_note(f"In api.insert_filter_set. Raised if resultant string is to be used as a data for POST operation with the urlopen() function, and is not encoded to bytes.")
+            raise xs.TypeError(te)
+        splitnew = split._replace(query=qnew)
+        urlrev = splitnew.geturl()
+        return urlrev
+
+
 def insert_appid(url):
     """Insert the user's application id. The function expects that the user has previously stored this id in the project environment.
 
@@ -186,7 +321,7 @@ def insert_appid(url):
         load_dotenv()
     except (FileNotFoundError,IOError) as e:
         e.add_note('Environment variable file (.env) not found. See README.')
-        raise Exception(e)
+        raise xs.DotenvError(e)
     
     try:
         app_id = os.environ['ESTAT_APP_ID']

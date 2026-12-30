@@ -150,6 +150,16 @@ Nishimura, Shoki. (2017). Providing statistical data by linked open data
 
 </div>
 
+<div id="ref-ipums_international" class="container csl-entry">
+
+Ruggles, Steven, Cleveland, Lara, Lovaton, Rodrigo, Sarkar, Sula, Sobek,
+Matthew, Burk, Derek, Ehrlich, Dan, Lee, Jane, & Nate Merrill, and.
+(2025). *Integrated public use microdata series, international: Version
+7.7* \[Dataset\]. <https://www.ipums.org/projects/ipums-international>;
+Minneapolis, MN: IPUMS. <https://doi.org/10.18128/D020.V7.7>
+
+</div>
+
 <div id="ref-seki2023social" class="container csl-entry">
 
 Seki, Katsunori. (2023). Social identification and redistribution
